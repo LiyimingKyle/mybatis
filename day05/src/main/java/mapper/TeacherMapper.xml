@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="mapper.TeacherMapper">
+    <insert id="batchInsert" parameterType="java.util.List">
+        insert into teacher (id, name, addr, age, job, sal) values
+        <foreach collection="list" item="teacher" separator=",">
+            (#{teacher.id}, #{teacher.name}, #{teacher.addr}, #{teacher.age}, #{teacher.job}, #{teacher.sal})
+        </foreach>
+    </insert>
+    <select id="selectByCity" resultType="entity.Teacher">
+        select * from teacher
+        <where>
+            <if test="city != null and city != ''">
+                and addr = #{city}
+            </if>
+        </where>
+    </select>
+    <select id="avgSalaryByProvince" resultType="double">
+        select avg(sal) from teacher
+        <where>
+            <if test="province != null and province != ''">
+                and addr like concat( #{province}, '%')
+            </if>
+        </where>
+    </select>
+    <update id="updateByCity">
+        update teacher
+        <set>
+            <if test="newJob != null and newJob != ''">
+                job = #{newJob},
+            </if>
+            <if test="newSal != null and newSal != ''">
+                sal = #{newSal}
+            </if>
+        </set>
+        <where>
+            <if test="city != null and city != ''">
+                and addr = #{city}
+            </if>
+        </where>
+    </update>
+    <delete id="deleteByIds">
+        delete from teacher where id in
+        <foreach collection="list" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

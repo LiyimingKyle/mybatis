@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="mapper.UserMapper">
+    <resultMap id="userMap" type="User">
+        <id property="uid" column="uid"/>
+        <result property="uname" column="uname"/>
+        <result property="pwd" column="pwd"/>
+        <result property="lasttime" column="lasttime"/>
+        <collection property="roles" ofType="Role" resultMap="roleMap"/>
+    </resultMap>
+    <resultMap id="roleMap" type="Role">
+        <id property="rid" column="rid"/>
+        <result property="rname" column="rname"/>
+        <collection property="permissions" ofType="Permission" resultMap="permissionMap"/>
+    </resultMap>
+    <resultMap id="permissionMap" type="Permission">
+        <id property="pid" column="pid"/>
+        <result property="pname" column="pname"/>
+        <result property="url" column="url"/>
+    </resultMap>
+    <select id="selectUserWithRolesAndPermissions" resultMap="userMap">
+    SELECT
+    u.uid, u.uname, u.pwd, u.lasttime,
+    r.rid, r.rname,
+    p.pid, p.pname, p.url
+    FROM users u
+    LEFT JOIN users_role ur ON u.uid = ur.uid
+    LEFT JOIN role r ON ur.rid = r.rid
+    LEFT JOIN role_permission rp ON r.rid = rp.rid
+    LEFT JOIN permission p ON rp.pid = p.pid
+    WHERE u.uname = #{uname} AND u.pwd = #{pwd}
+    </select>
+    <update id="updateLastLoginTime">
+        UPDATE users SET lasttime = #{lasttime} WHERE uid = #{uid}
+    </update>
+</mapper>

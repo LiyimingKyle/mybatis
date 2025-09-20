@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="mapper.TeacherMapper">
+    <select id="selectAllTeachers" resultType="entity.Teacher">
+        select * from teacher
+    </select>
+    <insert id="insert" parameterType="entity.Teacher" >
+        insert into teacher values(#{id},#{name},#{addr},#{age},#{job},#{sal})
+    </insert>
+    <select id="selectByProvince" resultType="entity.Teacher">
+        select * from teacher where addr like '江苏省%'
+    </select>
+    <select id="avgSalaryJilin" resultType="double">
+        select avg(sal) from teacher where addr like '吉林省%'
+    </select>
+    <update id="promoteSales">
+        update teacher
+        set job = '销售经理'
+        where age > 30 and job = '销售员'
+    </update>
+    <delete id="deleteOlderEmployees">
+        delete from teacher
+        where age > 35
+    </delete>
+</mapper>
